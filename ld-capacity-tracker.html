@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L&D Team Capacity · StackAdapt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0c121a;
+    --ink-700:   #1a2535;
+    --ink-600:   #243040;
+    --blue:      #0061ff;
+    --blue-dim:  rgba(0,97,255,0.14);
+    --blue-glow: rgba(0,97,255,0.22);
+    --bg:        #f0f3f7;
+    --surface:   #ffffff;
+    --text:      #0c121a;
+    --text-2:    #4a5260;
+    --text-3:    #8b93a1;
+    --border:    rgba(12,18,26,0.08);
+    --border-2:  rgba(12,18,26,0.14);
+    --r:         14px;
+    --r-sm:      9px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    background: var(--ink); height: 62px; padding: 0 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .nav-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#0061ff,#0040c0); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; box-shadow: 0 2px 10px rgba(0,97,255,0.45); }
+  .nav-label { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+  .nav-sub { color: rgba(255,255,255,.3); font-size: 12px; margin-top: 1px; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .view-toggle { display: flex; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; overflow: hidden; }
+  .view-btn { background: transparent; border: none; color: rgba(255,255,255,.5); font-size: 13px; font-weight: 500; padding: 6px 16px; cursor: pointer; font-family: inherit; transition: background .15s, color .15s; }
+  .view-btn.active { background: rgba(0,97,255,.35); color: #fff; }
+  .week-label { font-size: 13px; color: rgba(255,255,255,.35); display: flex; align-items: center; gap: 6px; }
+  .week-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+  /* RESET BANNER */
+  .reset-banner {
+    background: linear-gradient(90deg, rgba(0,97,255,.12), rgba(0,97,255,.05));
+    border-bottom: 1px solid rgba(0,97,255,.15);
+    padding: 9px 2.5rem;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: rgba(255,255,255,.5);
+  }
+  .reset-banner b { color: rgba(0,150,255,.9); font-weight: 600; }
+  .reset-banner-icon { font-size: 14px; }
+
+  /* HERO */
+  .hero {
+    background: var(--ink-700);
+    padding: 2.6rem 2.5rem 3rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before { content:''; position:absolute; top:-100px; right:-60px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(0,97,255,.2) 0%, transparent 68%); pointer-events:none; }
+  .hero::after  { content:''; position:absolute; bottom:-80px; left:300px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle, rgba(0,97,255,.1) 0%, transparent 68%); pointer-events:none; }
+  .hero-inner { max-width: 1220px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-eyebrow { display:inline-flex; align-items:center; gap:7px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:rgba(0,150,255,.85); background:rgba(0,97,255,.14); border:1px solid rgba(0,97,255,.28); border-radius:100px; padding:5px 14px; margin-bottom:14px; }
+  .hero-eyebrow::before { content:''; width:6px; height:6px; border-radius:50%; background:#4d9fff; }
+  .hero-h { font-size: 2.4rem; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: 1.12; margin-bottom: .4rem; }
+  .hero-h em { font-style: normal; color: #6aabff; }
+  .hero-p { font-size: 14.5px; color: rgba(255,255,255,.4); margin-bottom: 2.2rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: var(--r-sm); padding: 1.2rem 1.4rem; backdrop-filter: blur(6px); transition: border-color .18s; }
+  .kpi:hover { border-color: rgba(0,97,255,.35); }
+  .kpi-l { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: rgba(255,255,255,.3); margin-bottom: 8px; }
+  .kpi-v { font-size: 42px; font-weight: 700; color: #fff; letter-spacing: -.04em; line-height: 1; }
+  .kpi-v.hi { color: #6aabff; }
+  .kpi-s { font-size: 12px; color: rgba(255,255,255,.28); margin-top: 5px; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1220px; margin: 0 auto; padding: 2.5rem; }
+
+  /* SECTION HEAD */
+  .sh { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 20px; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+  .sh::before { content:''; width:3px; height:14px; border-radius:2px; background: var(--blue); }
+
+  /* TEAM CARDS */
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 2.5rem; }
+  .member-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+  .member-card:hover { box-shadow: 0 8px 30px rgba(12,18,26,.1); transform: translateY(-2px); }
+
+  /* card header */
+  .mc-head { background: var(--ink); padding: 1.3rem 1.4rem 1.1rem; position: relative; overflow: hidden; }
+  .mc-who { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .mc-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; border: 2px solid rgba(255,255,255,.15); }
+  .mc-name { font-size: 16px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+  .mc-role { font-size: 12px; color: rgba(255,255,255,.35); margin-top: 2px; line-height: 1.35; }
+  .mc-cap-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 7px; }
+  .mc-cap-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .09em; }
+  .mc-cap-val { font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+  .mc-bar-bg { height: 5px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; margin-bottom: 11px; }
+  .mc-bar { height: 100%; border-radius: 3px; transition: width .35s ease; }
+  .mc-slider-row { display: flex; align-items: center; gap: 8px; }
+  .mc-slider-row input[type=range] { flex: 1; accent-color: currentColor; cursor: pointer; height: 4px; }
+  .mc-slider-val { font-size: 13px; color: rgba(255,255,255,.4); min-width: 30px; text-align: right; }
+
+  /* card body */
+  .mc-body { padding: 1.1rem 1.4rem; }
+  .mc-section-l { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin-bottom: 10px; }
+  .mc-projects { margin-bottom: 16px; }
+  .mc-proj { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .mc-proj:last-child { border-bottom: none; }
+  .mc-proj-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mc-proj-name { font-size: 14px; color: var(--text); flex: 1; }
+  .mc-proj-pct { font-size: 13px; font-weight: 600; color: var(--text-2); }
+
+  /* TASKS */
+  .mc-tasks { margin-bottom: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .mc-task-add { display: flex; gap: 6px; margin-bottom: 10px; }
+  .mc-task-input { flex: 1; font-size: 13.5px; font-family: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 7px 10px; transition: border-color .15s; }
+  .mc-task-input:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .mc-task-input::placeholder { color: var(--text-3); }
+  .mc-task-add-btn { background: var(--blue); color: #fff; border: none; border-radius: var(--r-sm); width: 30px; height: 30px; font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0; transition: background .15s; display: flex; align-items: center; justify-content: center; padding-bottom: 1px; }
+  .mc-task-add-btn:hover { background: #0040c0; }
+  .mc-task-list { display: flex; flex-direction: column; gap: 4px; }
+  .mc-task-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; background: var(--bg); transition: background .12s; }
+  .mc-task-item:hover { background: #e8edf4; }
+  .mc-task-item.done { opacity: .6; }
+  .mc-task-check { width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--border-2); cursor: pointer; flex-shrink: 0; appearance: none; -webkit-appearance: none; background: #fff; transition: background .12s, border-color .12s; }
+  .mc-task-check:checked { background: var(--blue); border-color: var(--blue); background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L3.5 6.5L9 1' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+  .mc-task-text { font-size: 13.5px; color: var(--text); flex: 1; cursor: pointer; }
+  .mc-task-item.done .mc-task-text { text-decoration: line-through; color: var(--text-3); }
+  .mc-task-del { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px; opacity: 0; transition: opacity .12s, color .12s; }
+  .mc-task-item:hover .mc-task-del { opacity: 1; }
+  .mc-task-del:hover { color: #dc2626; }
+  .mc-task-empty { font-size: 13px; color: var(--text-3); font-style: italic; padding: 4px 2px; }
+
+  /* STATUS AREA */
+  .mc-status-area { border-top: 1px solid var(--border); padding-top: 14px; }
+  .mc-status-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .status-chip { font-size: 12.5px; font-weight: 500; padding: 5px 13px; border-radius: 20px; cursor: pointer; border: 1px solid transparent; transition: background .12s, border-color .12s, color .12s; user-select: none; }
+  .status-chip.sel-green  { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+  .status-chip.sel-amber  { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+  .status-chip.sel-red    { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .status-chip.unsel      { background: var(--bg); color: var(--text-3); border-color: var(--border-2); }
+  .status-chip.unsel:hover { border-color: var(--blue); color: var(--text); }
+  .mc-note-wrap { position: relative; }
+  .mc-note { width: 100%; font-size: 14px; font-family: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px 12px; resize: none; height: 68px; transition: border-color .15s; line-height: 1.45; }
+  .mc-note:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .mc-note::placeholder { color: var(--text-3); }
+  .mc-save-btn { margin-top: 8px; font-size: 13px; font-family: inherit; background: var(--blue); color: #fff; border: none; border-radius: 7px; padding: 7px 18px; cursor: pointer; transition: background .15s; font-weight: 500; }
+  .mc-save-btn:hover { background: #0040c0; }
+  .mc-save-btn.saved { background: #166534; }
+
+  /* TEAM LOAD */
+  .load-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.5rem 1.6rem; margin-bottom: 2rem; }
+  .load-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .load-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .load-total { font-size: 15px; color: var(--text-2); }
+  .load-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin-bottom: 14px; }
+  .lb-seg { height: 100%; border-radius: 2px; transition: flex .35s ease; }
+  .lb-gap { flex: 1; background: var(--bg); border-radius: 2px; }
+  .load-legend { display: flex; gap: 18px; }
+  .load-leg-item { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text-2); }
+  .load-leg-dot { width: 9px; height: 9px; border-radius: 2px; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* DIRECTOR VIEW */
+  .dir-status { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 2rem; }
+  .dir-status table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .dir-status thead tr { background: var(--ink); }
+  .dir-status th { padding: 12px 18px; color: rgba(255,255,255,.55); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; text-align: left; }
+  .dir-status td { padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .dir-status tr:last-child td { border-bottom: none; }
+  .dir-status tr:nth-child(even) { background: #f8f9fb; }
+  .dir-status tr:hover { background: #eaf5ff; }
+  .dir-who { display: flex; align-items: center; gap: 11px; }
+  .dir-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .dir-name { font-weight: 600; font-size: 14.5px; }
+  .dir-role { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .cap-badge { font-size: 15px; font-weight: 700; }
+  .s-chip { font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .s-green { background: #dcfce7; color: #166534; }
+  .s-amber { background: #fef9c3; color: #854d0e; }
+  .s-red   { background: #fee2e2; color: #991b1b; }
+  .s-none  { background: var(--bg); color: var(--text-3); }
+  .dir-note { font-size: 13px; color: var(--text-2); font-style: italic; }
+  .dir-task-list { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .dir-task { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+  .dir-task.done { color: var(--text-3); text-decoration: line-through; }
+  .dir-task-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+  .dir-task.done .dir-task-dot { background: #22c55e; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 28px; right: 28px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); transform: translateY(80px); opacity: 0; transition: transform .25s ease, opacity .25s ease; pointer-events: none; z-index: 999; display: flex; align-items: center; gap: 8px; }
+  .toast.show { transform: none; opacity: 1; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+
+  @media (max-width: 780px) {
+    .team-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .main { padding: 1.5rem; }
+    .hero { padding: 1.75rem 1.5rem 2rem; }
+    nav { padding: 0 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-mark">SA</div>
+    <div>
+      <div class="nav-label">L&D Team Capacity</div>
+      <div class="nav-sub">Kathryn Martin · Director, Talent Development</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="week-label"><span class="week-dot"></span>Week of <span id="week-label-text">Jun 16</span></span>
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="setView('team',this)">Team view</button>
+      <button class="view-btn" onclick="setView('director',this)">Director view</button>
+    </div>
+  </div>
+</nav>
+
+<div class="reset-banner" id="reset-banner">
+  <span class="reset-banner-icon">🔄</span>
+  <span>This tracker resets automatically every <b>Sunday at 10:00 PM</b> — start fresh each week.</span>
+  <span id="next-reset-label" style="margin-left:auto;font-size:12px;opacity:.7"></span>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">L&D Ops · Capacity tracker</div>
+    <div class="hero-h">Who's got bandwidth &amp; <em>what's in flight</em></div>
+    <div class="hero-p">Update your capacity, log your tasks, and leave a note for the team each week.</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-l">Team</div><div class="kpi-v hi">3</div><div class="kpi-s">Juliana · Bri · Katrina</div></div>
+      <div class="kpi"><div class="kpi-l">Combined hrs</div><div class="kpi-v hi" id="hero-total">113h</div><div class="kpi-s">This week</div></div>
+      <div class="kpi"><div class="kpi-l">Tasks logged</div><div class="kpi-v hi" id="hero-tasks">0</div><div class="kpi-s">Across the team</div></div>
+      <div class="kpi"><div class="kpi-l">Available to help</div><div class="kpi-v hi" id="hero-avail">1</div><div class="kpi-s">Has bandwidth</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM VIEW -->
+<div id="page-team" class="page active">
+<div class="main">
+
+  <div class="sh">Individual capacity</div>
+  <div class="team-grid">
+
+    <!-- JULIANA -->
+    <div class="member-card">
+      <div class="mc-head" id="head-j">
+        <div class="mc-who">
+          <div class="mc-avatar" style="background:#0061ff" id="av-j">JL</div>
+          <div>
+            <div class="mc-name">Juliana Dos Santos</div>
+            <div class="mc-role">Senior Program Lead, Learning &amp; Development</div>
+          </div>
+        </div>
+        <div class="mc-cap-row">
+          <div class="mc-cap-label">Capacity this week</div>
+          <div class="mc-cap-val" id="jv" style="color:#6aabff">40h</div>
+        </div>
+        <div class="mc-bar-bg"><div class="mc-bar" id="jbar" style="width:100%;background:#0061ff"></div></div>
+        <div class="mc-slider-row">
+          <input type="range" min="0" max="40" step="1" value="40" id="jrange" oninput="updateCap('j',this.value)" style="color:#0061ff">
+          <span class="mc-slider-val" id="jsl">40h</span>
+        </div>
+      </div>
+      <div class="mc-body">
+        <div class="mc-section-l">Projects</div>
+        <div class="mc-projects">
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#0061ff"></div><div class="mc-proj-name">StackAspire</div><div class="mc-proj-pct">30%</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#5046a6"></div><div class="mc-proj-name">StackCraft</div><div class="mc-proj-pct">20%</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#3d4450"></div><div class="mc-proj-name">PM Onboarding</div><div class="mc-proj-pct">20%</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#a6a8ab"></div><div class="mc-proj-name">Ad hoc</div><div class="mc-proj-pct">30%</div></div>
+        </div>
+
+        <!-- TASKS -->
+        <div class="mc-tasks">
+          <div class="mc-section-l">Tasks this week</div>
+          <div class="mc-task-add">
+            <input class="mc-task-input" id="task-input-j" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask('j')">
+            <button class="mc-task-add-btn" onclick="addTask('j')" title="Add task">+</button>
+          </div>
+          <div class="mc-task-list" id="task-list-j"></div>
+        </div>
+
+        <div class="mc-status-area">
+          <div class="mc-section-l">Status</div>
+          <div class="mc-status-row" id="chips-j">
+            <span class="status-chip unsel" onclick="setStatus('j','green',this)">🟢 Available to help</span>
+            <span class="status-chip unsel" onclick="setStatus('j','amber',this)">🟡 At capacity</span>
+            <span class="status-chip unsel" onclick="setStatus('j','red',this)">🔴 Heads down</span>
+          </div>
+          <div class="mc-note-wrap">
+            <textarea class="mc-note" id="note-j" placeholder="Leave a note for the team… e.g. 'I have bandwidth to help with Global Onboarding this week'"></textarea>
+            <button class="mc-save-btn" id="savebtn-j" onclick="saveNote('j')">Save note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRI -->
+    <div class="member-card">
+      <div class="mc-head" id="head-b">
+        <div class="mc-who">
+          <div class="mc-avatar" style="background:#5046a6" id="av-b">BK</div>
+          <div>
+            <div class="mc-name">Brianna Gibson</div>
+            <div class="mc-role">Senior Program Lead, Learning &amp; Development</div>
+          </div>
+        </div>
+        <div class="mc-cap-row">
+          <div class="mc-cap-label">Capacity this week</div>
+          <div class="mc-cap-val" id="bv" style="color:#a89cff">35h</div>
+        </div>
+        <div class="mc-bar-bg"><div class="mc-bar" id="bbar" style="width:88%;background:#5046a6"></div></div>
+        <div class="mc-slider-row">
+          <input type="range" min="0" max="40" step="1" value="35" id="brange" oninput="updateCap('b',this.value)" style="color:#5046a6">
+          <span class="mc-slider-val" id="bsl">35h</span>
+        </div>
+      </div>
+      <div class="mc-body">
+        <div class="mc-section-l">Projects</div>
+        <div class="mc-projects">
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#5046a6"></div><div class="mc-proj-name">StackUp</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#5046a6"></div><div class="mc-proj-name">StackLeader</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#a6a8ab"></div><div class="mc-proj-name">Ad hoc</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#0061ff"></div><div class="mc-proj-name">Coaching <span style="color:var(--text-3);font-weight:400;font-size:11.5px">(Leadership, Peer, Group)</span></div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#3d4450"></div><div class="mc-proj-name">Facilitation</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#66696e"></div><div class="mc-proj-name">Off-site Support</div></div>
+        </div>
+
+        <div class="mc-tasks">
+          <div class="mc-section-l">Tasks this week</div>
+          <div class="mc-task-add">
+            <input class="mc-task-input" id="task-input-b" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask('b')">
+            <button class="mc-task-add-btn" onclick="addTask('b')" title="Add task">+</button>
+          </div>
+          <div class="mc-task-list" id="task-list-b"></div>
+        </div>
+
+        <div class="mc-status-area">
+          <div class="mc-section-l">Status</div>
+          <div class="mc-status-row" id="chips-b">
+            <span class="status-chip unsel" onclick="setStatus('b','green',this)">🟢 Available to help</span>
+            <span class="status-chip unsel" onclick="setStatus('b','amber',this)">🟡 At capacity</span>
+            <span class="status-chip unsel" onclick="setStatus('b','red',this)">🔴 Heads down</span>
+          </div>
+          <div class="mc-note-wrap">
+            <textarea class="mc-note" id="note-b" placeholder="Leave a note for the team…"></textarea>
+            <button class="mc-save-btn" id="savebtn-b" onclick="saveNote('b')">Save note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KATRINA -->
+    <div class="member-card">
+      <div class="mc-head" id="head-k">
+        <div class="mc-who">
+          <div class="mc-avatar" style="background:#166534" id="av-k">KM</div>
+          <div>
+            <div class="mc-name">Katrina Moss</div>
+            <div class="mc-role">Senior Manager, Leadership Coaching</div>
+          </div>
+        </div>
+        <div class="mc-cap-row">
+          <div class="mc-cap-label">Capacity this week</div>
+          <div class="mc-cap-val" id="kv" style="color:#86efac">38h</div>
+        </div>
+        <div class="mc-bar-bg"><div class="mc-bar" id="kbar" style="width:95%;background:#166534"></div></div>
+        <div class="mc-slider-row">
+          <input type="range" min="0" max="40" step="1" value="38" id="krange" oninput="updateCap('k',this.value)" style="color:#166534">
+          <span class="mc-slider-val" id="ksl">38h</span>
+        </div>
+      </div>
+      <div class="mc-body">
+        <div class="mc-section-l">Projects</div>
+        <div class="mc-projects">
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#0061ff"></div><div class="mc-proj-name">Coaching <span style="color:var(--text-3);font-weight:400;font-size:11.5px">(Leadership, Peer, Group)</span></div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#5046a6"></div><div class="mc-proj-name">VP Support</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#3d4450"></div><div class="mc-proj-name">Own Development Blog</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#a6a8ab"></div><div class="mc-proj-name">Ad hoc</div></div>
+          <div class="mc-proj"><div class="mc-proj-dot" style="background:#66696e"></div><div class="mc-proj-name">Off-site Support</div></div>
+        </div>
+
+        <div class="mc-tasks">
+          <div class="mc-section-l">Tasks this week</div>
+          <div class="mc-task-add">
+            <input class="mc-task-input" id="task-input-k" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask('k')">
+            <button class="mc-task-add-btn" onclick="addTask('k')" title="Add task">+</button>
+          </div>
+          <div class="mc-task-list" id="task-list-k"></div>
+        </div>
+
+        <div class="mc-status-area">
+          <div class="mc-section-l">Status</div>
+          <div class="mc-status-row" id="chips-k">
+            <span class="status-chip unsel" onclick="setStatus('k','green',this)">🟢 Available to help</span>
+            <span class="status-chip unsel" onclick="setStatus('k','amber',this)">🟡 At capacity</span>
+            <span class="status-chip unsel" onclick="setStatus('k','red',this)">🔴 Heads down</span>
+          </div>
+          <div class="mc-note-wrap">
+            <textarea class="mc-note" id="note-k" placeholder="Leave a note for the team…"></textarea>
+            <button class="mc-save-btn" id="savebtn-k" onclick="saveNote('k')">Save note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sh">Team load</div>
+  <div class="load-card">
+    <div class="load-top">
+      <div class="load-title">Combined weekly hours</div>
+      <div class="load-total" id="load-total">113h / 120h max</div>
+    </div>
+    <div class="load-bar">
+      <div class="lb-seg" id="seg-j" style="flex:40;background:#0061ff"></div>
+      <div class="lb-seg" id="seg-b" style="flex:35;background:#5046a6"></div>
+      <div class="lb-seg" id="seg-k" style="flex:38;background:#166534"></div>
+      <div class="lb-gap" id="seg-gap" style="flex:7"></div>
+    </div>
+    <div class="load-legend">
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#0061ff"></div>Juliana</div>
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#5046a6"></div>Bri</div>
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#166534"></div>Katrina</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- DIRECTOR VIEW -->
+<div id="page-director" class="page">
+<div class="main">
+
+  <div class="sh">Team overview — read only</div>
+  <div class="dir-status">
+    <table>
+      <thead><tr>
+        <th>Team member</th>
+        <th>Capacity</th>
+        <th>Status</th>
+        <th>Note this week</th>
+        <th>Tasks this week</th>
+      </tr></thead>
+      <tbody id="dir-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="sh">Team load</div>
+  <div class="load-card">
+    <div class="load-top">
+      <div class="load-title">Combined weekly hours</div>
+      <div class="load-total" id="dir-load-total">113h / 120h max</div>
+    </div>
+    <div class="load-bar">
+      <div class="lb-seg" id="dir-seg-j" style="flex:40;background:#0061ff"></div>
+      <div class="lb-seg" id="dir-seg-b" style="flex:35;background:#5046a6"></div>
+      <div class="lb-seg" id="dir-seg-k" style="flex:38;background:#166534"></div>
+      <div class="lb-gap" id="dir-seg-gap" style="flex:7"></div>
+    </div>
+    <div class="load-legend">
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#0061ff"></div>Juliana</div>
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#5046a6"></div>Bri</div>
+      <div class="load-leg-item"><div class="load-leg-dot" style="background:#166534"></div>Katrina</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-msg">Saved</span></div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────
+const STORAGE_KEY = 'ld_capacity_v2';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzP5bgNnoo77Pm624JdyE_WQRrbfcO2S3hMgaRekT3jc-yU-JD7SYH75bgd7UsKfE9/exec';
+
+const MEMBERS = {
+  j: { name:'Juliana', fullName:'Juliana Dos Santos', role:'Senior Program Lead, Learning & Development',
+       color:'#0061ff', valColor:'#6aabff', initials:'JL', defaultCap:40,
+       projects:[['StackAspire','30%'],['StackCraft','20%'],['PM Onboarding','20%'],['Ad hoc','30%']] },
+  b: { name:'Bri', fullName:'Brianna Gibson', role:'Senior Program Lead, Learning & Development',
+       color:'#5046a6', valColor:'#a89cff', initials:'BG', defaultCap:35,
+       projects:[['StackUp',''],['StackLeader',''],['Ad hoc',''],['Coaching',''],['Facilitation',''],['Off-site Support','']] },
+  k: { name:'Katrina', fullName:'Katrina Moss', role:'Senior Manager, Leadership Coaching',
+       color:'#166534', valColor:'#86efac', initials:'KM', defaultCap:38,
+       projects:[['Coaching',''],['VP Support',''],['Own Development Blog',''],['Ad hoc',''],['Off-site Support','']] },
+};
+
+// ─── DEFAULT STATE ─────────────────────────────────────────
+function defaultState() {
+  return {
+    weekKey: getWeekKey(),
+    j: { cap:40, status:null, note:'', tasks:[] },
+    b: { cap:35, status:null, note:'', tasks:[] },
+    k: { cap:38, status:null, note:'', tasks:[] },
+  };
+}
+
+// ─── WEEK KEY — ISO week string e.g. "2026-W25" ────────────
+function getWeekKey() {
+  const d = new Date();
+  // Get Monday of current week
+  const day = d.getDay(); // 0=Sun
+  const diff = (day === 0) ? -6 : 1 - day;
+  const mon = new Date(d);
+  mon.setDate(d.getDate() + diff);
+  const jan1 = new Date(mon.getFullYear(), 0, 1);
+  const week = Math.ceil((((mon - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+  return mon.getFullYear() + '-W' + String(week).padStart(2,'0');
+}
+
+// ─── NEXT SUNDAY 10PM ──────────────────────────────────────
+function getNextResetTime() {
+  const now = new Date();
+  const d = new Date(now);
+  // days until Sunday: if today is Sun(0) and before 22:00 → today; otherwise next Sun
+  const dayOfWeek = d.getDay();
+  let daysUntilSun = (7 - dayOfWeek) % 7;
+  if (daysUntilSun === 0 && (d.getHours() < 22)) daysUntilSun = 0;
+  else if (daysUntilSun === 0) daysUntilSun = 7;
+  d.setDate(d.getDate() + daysUntilSun);
+  d.setHours(22, 0, 0, 0);
+  return d;
+}
+
+function formatCountdown(ms) {
+  if (ms <= 0) return 'resetting now…';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  if (h > 48) {
+    const days = Math.floor(h / 24);
+    return `Resets in ${days}d ${h % 24}h`;
+  }
+  return `Resets in ${h}h ${m}m`;
+}
+
+// ─── WEEK LABEL FOR NAV ────────────────────────────────────
+function formatWeekLabel() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (day === 0) ? -6 : 1 - day;
+  const mon = new Date(d);
+  mon.setDate(d.getDate() + diff);
+  return mon.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+}
+
+// ─── LOAD / SAVE ───────────────────────────────────────────
+let state;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const saved = JSON.parse(raw);
+    // Check for weekly reset
+    if (saved.weekKey !== getWeekKey()) {
+      showToast('New week — tracker reset ✨');
+      return defaultState();
+    }
+    return saved;
+  } catch(e) {
+    return defaultState();
+  }
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+// ─── CHECK RESET ON INTERVAL ───────────────────────────────
+function checkAutoReset() {
+  const reset = getNextResetTime();
+  const now = new Date();
+  if (now >= reset) {
+    state = defaultState();
+    persistState();
+    applyStateToUI();
+    showToast('Weekly reset complete ✨');
+  }
+  // Update countdown
+  const ms = reset - new Date();
+  document.getElementById('next-reset-label').textContent = formatCountdown(ms);
+}
+
+// ─── APPLY LOADED STATE TO UI ──────────────────────────────
+function applyStateToUI() {
+  ['j','b','k'].forEach(who => {
+    const s = state[who];
+    const m = MEMBERS[who];
+    // Capacity
+    document.getElementById(who+'range').value = s.cap;
+    document.getElementById(who+'v').textContent = s.cap+'h';
+    document.getElementById(who+'sl').textContent = s.cap+'h';
+    document.getElementById(who+'bar').style.width = Math.round(s.cap/40*100)+'%';
+    // Note
+    document.getElementById('note-'+who).value = s.note || '';
+    // Status chips
+    const chips = document.querySelectorAll('#chips-'+who+' .status-chip');
+    chips.forEach(c => c.className = 'status-chip unsel');
+    if (s.status) {
+      const map = { green:0, amber:1, red:2 };
+      if (map[s.status] !== undefined) chips[map[s.status]].className = 'status-chip sel-'+s.status;
+    }
+    // Tasks
+    renderTasks(who);
+  });
+  updateTotals();
+  renderDirector();
+}
+
+// ─── CAPACITY ──────────────────────────────────────────────
+function updateCap(who, val) {
+  const v = parseInt(val);
+  state[who].cap = v;
+  document.getElementById(who+'v').textContent = v+'h';
+  document.getElementById(who+'sl').textContent = v+'h';
+  document.getElementById(who+'bar').style.width = Math.round(v/40*100)+'%';
+  persistState();
+  updateTotals();
+  renderDirector();
+}
+
+function updateTotals() {
+  const total = state.j.cap + state.b.cap + state.k.cap;
+  const max = 120;
+  const gap = Math.max(0, max - total);
+  const txt = total+'h / '+max+'h max';
+  document.getElementById('load-total').textContent = txt;
+  document.getElementById('dir-load-total').textContent = txt;
+  document.getElementById('hero-total').textContent = total+'h';
+  ['j','b','k'].forEach(w => {
+    document.getElementById('seg-'+w).style.flex = state[w].cap;
+    document.getElementById('dir-seg-'+w).style.flex = state[w].cap;
+  });
+  document.getElementById('seg-gap').style.flex = gap;
+  document.getElementById('dir-seg-gap').style.flex = gap;
+  const avail = Object.values(state).filter(s=>s.status==='green').length;
+  document.getElementById('hero-avail').textContent = avail;
+  // Task count
+  const totalTasks = ['j','b','k'].reduce((n,w) => n + (state[w].tasks||[]).length, 0);
+  document.getElementById('hero-tasks').textContent = totalTasks;
+}
+
+// ─── STATUS ────────────────────────────────────────────────
+function setStatus(who, color, el) {
+  state[who].status = color;
+  const chips = el.closest('.mc-status-row').querySelectorAll('.status-chip');
+  chips.forEach(c => c.className = 'status-chip unsel');
+  el.className = 'status-chip sel-'+color;
+  persistState();
+  updateTotals();
+  renderDirector();
+}
+
+// ─── TASKS ─────────────────────────────────────────────────
+function addTask(who) {
+  const input = document.getElementById('task-input-'+who);
+  const text = input.value.trim();
+  if (!text) return;
+  if (!state[who].tasks) state[who].tasks = [];
+  state[who].tasks.push({ id: Date.now(), text, done: false });
+  input.value = '';
+  persistState();
+  renderTasks(who);
+  updateTotals();
+  renderDirector();
+}
+
+function toggleTask(who, id) {
+  const task = state[who].tasks.find(t => t.id === id);
+  if (task) task.done = !task.done;
+  persistState();
+  renderTasks(who);
+  renderDirector();
+}
+
+function deleteTask(who, id) {
+  state[who].tasks = state[who].tasks.filter(t => t.id !== id);
+  persistState();
+  renderTasks(who);
+  updateTotals();
+  renderDirector();
+}
+
+function renderTasks(who) {
+  const list = document.getElementById('task-list-'+who);
+  const tasks = state[who].tasks || [];
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="mc-task-empty">No tasks yet — add one above</div>';
+    return;
+  }
+  list.innerHTML = tasks.map(t => `
+    <div class="mc-task-item${t.done?' done':''}" id="task-item-${t.id}">
+      <input type="checkbox" class="mc-task-check" ${t.done?'checked':''} onchange="toggleTask('${who}',${t.id})">
+      <span class="mc-task-text" onclick="toggleTask('${who}',${t.id})">${escHtml(t.text)}</span>
+      <button class="mc-task-del" onclick="deleteTask('${who}',${t.id})" title="Remove">×</button>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── NOTE SAVE ─────────────────────────────────────────────
+async function saveNote(who) {
+  const note = document.getElementById('note-'+who).value.trim();
+  state[who].note = note;
+  persistState();
+  const btn = document.getElementById('savebtn-'+who);
+  btn.textContent = 'Saving…';
+  btn.disabled = true;
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'saveCapacity',
+        name: MEMBERS[who].name,
+        cap: state[who].cap,
+        status: state[who].status || '',
+        note,
+        tasks: (state[who].tasks||[]).map(t=>t.text).join(', '),
+        week: document.getElementById('week-label-text').textContent
+      })
+    });
+    btn.textContent = 'Saved ✓';
+    btn.classList.add('saved');
+    showToast(MEMBERS[who].name + "'s note saved");
+  } catch(e) {
+    btn.textContent = 'Save note';
+    showToast('Could not reach sheet — saved locally');
+  }
+
+  btn.disabled = false;
+  setTimeout(() => { btn.textContent = 'Save note'; btn.classList.remove('saved'); }, 2500);
+  renderDirector();
+}
+
+// ─── DIRECTOR TABLE ────────────────────────────────────────
+const STATUS_LABELS = { green:'Available to help', amber:'At capacity', red:'Heads down' };
+const STATUS_CLASSES = { green:'s-green', amber:'s-amber', red:'s-red' };
+
+function renderDirector() {
+  const tbody = document.getElementById('dir-tbody');
+  tbody.innerHTML = Object.entries(MEMBERS).map(([who, m]) => {
+    const s = state[who];
+    const statusEl = s.status
+      ? `<span class="s-chip ${STATUS_CLASSES[s.status]}">${STATUS_LABELS[s.status]}</span>`
+      : `<span class="s-chip s-none">Not set</span>`;
+    const noteEl = s.note
+      ? `<span class="dir-note">"${escHtml(s.note)}"</span>`
+      : `<span style="color:var(--text-3);font-size:13px;font-style:italic">No note yet</span>`;
+    const tasks = (s.tasks||[]);
+    const taskEl = tasks.length === 0
+      ? `<span style="color:var(--text-3);font-size:13px;font-style:italic">None logged</span>`
+      : `<div class="dir-task-list">${tasks.map(t=>`<div class="dir-task${t.done?' done':''}"><div class="dir-task-dot"></div>${escHtml(t.text)}</div>`).join('')}</div>`;
+    return `<tr>
+      <td><div class="dir-who">
+        <div class="dir-avatar" style="background:${m.color}">${m.initials}</div>
+        <div><div class="dir-name">${m.fullName}</div><div class="dir-role">${m.role}</div></div>
+      </div></td>
+      <td><span class="cap-badge" style="color:${m.color}">${s.cap}h</span></td>
+      <td>${statusEl}</td>
+      <td>${noteEl}</td>
+      <td>${taskEl}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── VIEW TOGGLE ───────────────────────────────────────────
+function setView(view, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+view).classList.add('active');
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+document.getElementById('week-label-text').textContent = formatWeekLabel();
+state = loadState();
+applyStateToUI();
+checkAutoReset();
+
+// Poll every minute to check for Sunday 10pm reset
+setInterval(checkAutoReset, 60000);
+</script>
+
+<!--
+  ════════════════════════════════════════════════════════
+  GOOGLE APPS SCRIPT — weekly auto-reset
+  Copy this into a new Apps Script project (script.google.com)
+  attached to your Google Sheet, then:
+    1. Set a Time-driven trigger → Weekly → Sunday → 10pm
+    2. The clearCapacity() function wipes cols A–F from row 2
+  ════════════════════════════════════════════════════════
+
+  function clearCapacity() {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Capacity') || ss.getActiveSheet();
+    const lastRow = sheet.getLastRow();
+    if (lastRow >= 2) {
+      sheet.getRange(2, 1, lastRow - 1, 6).clearContent();
+    }
+    Logger.log('Capacity sheet cleared at ' + new Date());
+  }
+
+  ════════════════════════════════════════════════════════
+-->
+
+</body>
+</html>
